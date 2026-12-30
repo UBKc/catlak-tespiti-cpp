@@ -1,0 +1,7 @@
+ultralytics==8.4.218
+torch==2.11.0
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxslim==0.1.99
+opencv-python==5.1.0.95
+numpy
