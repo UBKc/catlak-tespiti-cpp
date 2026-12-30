@@ -22,7 +22,16 @@ FetchContent_Declare(ort
   URL https://github.com/microsoft/onnxruntime/releases/download/v${ORT_SURUM}/${ORT_PAKET}
   URL_HASH SHA256=${ORT_OZET})
 FetchContent_MakeAvailable(ort)
-find_package(onnxruntime REQUIRED CONFIG PATHS ${ort_SOURCE_DIR} NO_DEFAULT_PATH)
+# linux paketinin kendi cmake dosyasi olmayan klasorleri gosteriyor (lib64), o yuzden kendim tanitiyorum
+add_library(onnxruntime SHARED IMPORTED)
+target_include_directories(onnxruntime INTERFACE ${ort_SOURCE_DIR}/include)
+if(WIN32)
+  set_target_properties(onnxruntime PROPERTIES
+    IMPORTED_LOCATION ${ort_SOURCE_DIR}/lib/onnxruntime.dll
+    IMPORTED_IMPLIB ${ort_SOURCE_DIR}/lib/onnxruntime.lib)
+else()
+  set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION ${ort_SOURCE_DIR}/lib/libonnxruntime.so)
+endif()
 
 find_package(OpenCV 5 REQUIRED COMPONENTS core imgproc imgcodecs)
 
@@ -34,7 +43,7 @@ endif()
 
 add_library(catlak_ortak STATIC src/catlak.cpp)
 target_include_directories(catlak_ortak PUBLIC src)
-target_link_libraries(catlak_ortak PUBLIC onnxruntime::onnxruntime ${OpenCV_LIBS})
+target_link_libraries(catlak_ortak PUBLIC onnxruntime ${OpenCV_LIBS})
 
 add_executable(catlak src/ana.cpp)
 add_executable(testler test/testler.cpp)

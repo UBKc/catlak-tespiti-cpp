@@ -84,6 +84,7 @@ Bu ayar, VNNI komutları olmayan işlemcilerde 8 bitlik çarpımların toplamı 
 ## Yaptığım hatalar
 
 - **İlk maske kodum büyük resimlerde Python'dan sapıyordu.** Ultralytics'in küçük resim yöntemini taklit etmiştim. 112 test görüntüsünün 111'inde maske birebir aynı çıkınca iş bitti sandım. Sonra 12 büyük resimle denedim, iki maskenin IoU'su 0,988 ile 0,996 arasına düştü. Test setindeki bütün resimlerin aynı boyda olması bunu gizliyormuş. Tek adımlı yönteme geçince fark sıfırlandı; kesit ve kolaj kümelerini de bu yüzden karşılaştırmaya kalıcı olarak ekledim.
+- **İlk sürüm Ubuntu'da derlenmedi.** Sadece Windows'ta denemiştim, GitHub Actions yakaladı. ONNX Runtime'ın Linux paketindeki CMake dosyası, pakette olmayan `lib64` klasörünü gösteriyor. Kütüphaneyi `CMakeLists.txt` içinde kendim tanıtınca iki sistemde de aynı yol çalıştı.
 
 ## Dosyalar
 
