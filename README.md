@@ -1,6 +1,6 @@
 # C++ ile Çatlak Tespiti
 
-*A small C++17 command-line tool that runs my YOLO11n-seg crack segmentation model with ONNX Runtime and OpenCV, without Python. Letterbox, NMS and mask decoding are written by hand; on the 112 test images the masks are pixel-identical to Ultralytics' Python output.*
+*A small C++17 command-line tool that runs my YOLO11n-seg crack segmentation model with ONNX Runtime and OpenCV, without Python. Letterbox, NMS and mask decoding are written by hand; on the 112 test images the masks are pixel-identical to Ultralytics' Python output. Model time is the same in both languages (about 42 ms on a laptop CPU); end to end, C++ is about 8% faster.*
 
 [Çatlak segmentasyonu](https://github.com/UBKc/catlak-segmentasyonu) projesinde modeli Python'da eğitmiştim. Çatlak tespitini sahada kullanan bir cihazda ya da programda ise Python, PyTorch ve Ultralytics'i kurmak çoğu zaman istenmiyor. Bu projede aynı modeli sadece C++ ile çalıştırdım. Yeni model eğitmedim; asıl iş, Python tarafında Ultralytics'in benim yerime yaptığı adımları C++'ta yazmak ve sonucun gerçekten aynı olduğunu ölçmekti.
 
@@ -49,8 +49,34 @@ Gerçek etiketlere göre, 112 test görüntüsünün bütün pikselleri:
 
 FP32 değerleri eğitim reposundaki PyTorch sonucuyla da aynı (0,636 ve 0,778).
 
+### Hız
+
+Aynı bilgisayar (Ryzen 7 6800H, işlemcide), aynı ONNX dosyası, iki tarafta da ONNX Runtime 1.32.0 ve 8 iş parçacığı. 30 ısınma ve 200 tekrarın ortancası; C++ ve Python'u sırayla üçer tur çalıştırdım, tablodaki değer üç turun ortancası (`olcum/hiz_olc.py`):
+
+| Model | | C++ | Python |
+|---|---|---|---|
+| FP32 | sadece model | 42,1 ms | 41,8 ms |
+| FP32 | uçtan uca | **48,1 ms** | 52,0 ms |
+| INT8 | sadece model | 31,9 ms | 31,4 ms |
+| INT8 | uçtan uca | **37,9 ms** | 41,2 ms |
+
+Uçtan uca süre: resmi diskten okuma, letterbox, model, NMS, maske ve alan hesabı. Python tarafında bu işi Ultralytics'in `predict` fonksiyonu yapıyor. Sonuç resmini kaydetmek iki tarafta da ölçüme dahil değil.
+
+### INT8 neden daha çok kaybettiriyor?
+
+INT8 modelin piksel IoU'su bu bilgisayarda 0,636'dan 0,598'e düştü. ONNX Runtime'ın `session.x64quantprecision` ayarını açınca bir kısmı geri geldi (`olcum/int8_ayari.py`):
+
+| Model | Piksel IoU | Dice | Model süresi |
+|---|---|---|---|
+| FP32 | 0,636 | 0,778 | 40,8 ms |
+| INT8, varsayılan ayar | 0,598 | 0,749 | 30,9 ms |
+| INT8, hassas ayar | 0,619 | 0,765 | 40,1 ms |
+
+Bu ayar, VNNI komutları olmayan işlemcilerde 8 bitlik çarpımların toplamı 16 bite sığmayınca oluşan hatayı önlüyor. Benim işlemcimde VNNI yok, yani kaybın bir kısmı modelden değil işlemciden geliyor. Ama hassas ayarda INT8'in hız kazancı kalmadığı için programda açmadım. Bu işlemcide doğruluk önemliyse FP32, hız önemliyse INT8 kullanmak mantıklı.
+
 ## Çıkardığım sonuçlar
 
+- **C++ modeli hızlandırmıyor.** Model süresi iki dilde neredeyse aynı, çünkü iki tarafta da işi aynı ONNX Runtime yapıyor. C++ sadece modelin etrafındaki adımlarda kazandırdı: uçtan uca yaklaşık %8. C++'ın bana asıl faydası hız değil, programın Python, PyTorch ve Ultralytics kurulmadan çalışması.
 - **Aynı model dosyası aynı sonucu garanti etmiyor.** Asıl iş modelin dışındaki adımlarda. Mesela Ultralytics NMS eşiğini doğrulamada 0,7, tahminde 0,5 alıyor. Kaynak koda bakmadan 0,7 yazsaydım kutular farklı çıkabilirdi.
 - **Yuvarlama bile fark ediyor.** Python'un `round` fonksiyonu tam buçukları çift sayıya yuvarlıyor (360,5 → 360), C++'ın `std::round` fonksiyonu yukarı (361). Bu, letterbox'ta resmi bir piksel kaydırırdı. `std::nearbyint` kullandım ve bu durumu birim testine koydum.
 - **Çift doğrusal örneklemeyi kendim yazmak kodu kısalttı.** Haritayı büyütüp kesmek yerine sadece kutunun içindeki pikselleri hesaplamak hem daha az satır hem de büyük resimde gereksiz iş yapmıyor.
@@ -69,6 +95,8 @@ FP32 değerleri eğitim reposundaki PyTorch sonucuyla da aynı (0,636 ve 0,778).
 | `test/beklenen.csv` | örnek resimlerde Python'un bulduğu alanlar, CI bunlarla karşılaştırıyor |
 | `olcum/model_hazirla.py` | FP32 ONNX'i `.pt` dosyasından üretiyor, iki modelin metadata'sını temizliyor |
 | `olcum/karsilastir.py` | C++ ve Python çıktılarını piksel piksel karşılaştırıyor |
+| `olcum/hiz_olc.cpp`, `olcum/hiz_olc.py` | hız ölçümü |
+| `olcum/int8_ayari.py` | INT8 modelin hassas ayarla doğruluğu ve hızı |
 | `model/` | `catlak_fp32.onnx` (11,1 MB) ve `catlak_int8.onnx` (3,4 MB) |
 | `sonuclar/` | ölçüm sonuçları ve örnek çıktılar |
 | `.github/workflows/derle.yml` | Windows ve Ubuntu'da derleme, testler ve örnek resimlerle çalıştırma |
@@ -119,6 +147,8 @@ catlak klasor/ --maske                siyah beyaz maskeyi de kaydeder
 pip install -r olcum/requirements.txt
 python olcum/model_hazirla.py
 python olcum/karsilastir.py ../catlak-segmentasyonu/data/catlak
+python olcum/hiz_olc.py
+python olcum/int8_ayari.py ../catlak-segmentasyonu/data/catlak
 ```
 
 ## Lisans

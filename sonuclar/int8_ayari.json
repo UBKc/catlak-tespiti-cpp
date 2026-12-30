@@ -1,0 +1,17 @@
+{
+  "fp32": {
+    "piksel_iou": 0.6363,
+    "dice": 0.7777,
+    "model_ms": 40.83
+  },
+  "int8_varsayilan": {
+    "piksel_iou": 0.5981,
+    "dice": 0.7485,
+    "model_ms": 30.94
+  },
+  "int8_hassas": {
+    "piksel_iou": 0.6193,
+    "dice": 0.7649,
+    "model_ms": 40.1
+  }
+}

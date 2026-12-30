@@ -1,0 +1,89 @@
+{
+  "is_parcacigi": 8,
+  "resim": "ornekler/1675.jpg",
+  "onnxruntime": "1.32.0",
+  "fp32_cpp": {
+    "model_ms": {
+      "ortanca": 42.13,
+      "turlar": [
+        42.39,
+        42.13,
+        41.39
+      ]
+    },
+    "uctan_uca_ms": {
+      "ortanca": 48.05,
+      "turlar": [
+        48.05,
+        48.08,
+        47.18
+      ]
+    },
+    "alan": [
+      1.8069
+    ]
+  },
+  "fp32_python": {
+    "model_ms": {
+      "ortanca": 41.8,
+      "turlar": [
+        44.21,
+        41.37,
+        41.8
+      ]
+    },
+    "uctan_uca_ms": {
+      "ortanca": 52.04,
+      "turlar": [
+        52.04,
+        53.26,
+        52.03
+      ]
+    },
+    "alan": [
+      1.8069
+    ]
+  },
+  "int8_cpp": {
+    "model_ms": {
+      "ortanca": 31.87,
+      "turlar": [
+        32.42,
+        31.75,
+        31.87
+      ]
+    },
+    "uctan_uca_ms": {
+      "ortanca": 37.88,
+      "turlar": [
+        37.88,
+        38.24,
+        37.83
+      ]
+    },
+    "alan": [
+      1.7064
+    ]
+  },
+  "int8_python": {
+    "model_ms": {
+      "ortanca": 31.37,
+      "turlar": [
+        31.22,
+        31.37,
+        31.38
+      ]
+    },
+    "uctan_uca_ms": {
+      "ortanca": 41.21,
+      "turlar": [
+        43.65,
+        41.21,
+        40.87
+      ]
+    },
+    "alan": [
+      1.7064
+    ]
+  }
+}
